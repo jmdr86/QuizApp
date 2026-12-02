@@ -11,20 +11,12 @@ struct GameView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                // Imagen grande del quiz usando EasyAsyncImage y el modificador del profesor
                 if let urlString = quiz.attachment?.url, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { phase in
-                        switch phase {
-                        case .empty:
-                            ProgressView().frame(height: 200)
-                        case .success(let image):
-                            image.resizable().scaledToFit().frame(maxHeight: 250).cornerRadius(12)
-                        case .failure:
-                            Image(systemName: "photo").frame(height: 200)
-                        @unknown default:
-                            EmptyView()
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
+                    EasyAsyncImage(url: url)
+                        .frame(maxHeight: 220)
+                        .easyRoundedRectangle()
+                        .padding(.horizontal, 4)
                 }
 
                 Text(quiz.question)
@@ -63,7 +55,7 @@ struct GameView: View {
                 message: Text(isCorrect ? "Has acertado la respuesta." : "Vuelve a intentarlo."),
                 dismissButton: .default(Text("OK")) {
                     if isCorrect {
-                        dismiss()
+                        dismiss() // Vuelve a la lista automáticamente si acierta
                     }
                 }
             )
