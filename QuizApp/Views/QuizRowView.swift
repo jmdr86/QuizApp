@@ -5,7 +5,7 @@ struct QuizRowView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            EasyAsyncImage(url: quiz.attachmentUrl)
+            EasyAsyncImage(url: quiz.attachmentURL)
                 .frame(width: 50, height: 50)
                 .cornerRadius(8)
 
@@ -15,7 +15,7 @@ struct QuizRowView: View {
                     .lineLimit(2)
 
                 HStack(spacing: 4) {
-                    EasyAsyncImage(url: quiz.authorPhotoUrl)
+                    EasyAsyncImage(url: quiz.authorPhotoURL)
                         .frame(width: 20, height: 20)
                         .easyCircle()
                     Text(quiz.authorName)

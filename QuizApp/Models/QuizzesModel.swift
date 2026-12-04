@@ -16,6 +16,7 @@ class QuizzesModel {
         
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
+            print("Código HTTP recibido: \((response as? HTTPURLResponse)?.statusCode ?? 0)")
             
             guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                 throw QuizzesModelError.internalError(msg: "Respuesta inválida del servidor")

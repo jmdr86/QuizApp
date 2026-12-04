@@ -1,7 +1,7 @@
 import Foundation
 
 private let urlBase = "https://quiz.dit.upm.es"
-private let token = "da4e1846a63794fb00763b1f9393cfe0"
+private let token = "0376d58c46972adeb71e"
 
 struct Endpoints {
 
