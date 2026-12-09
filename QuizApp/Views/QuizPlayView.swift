@@ -2,8 +2,10 @@ import SwiftUI
 
 struct QuizPlayView: View {
     let quiz: Quiz
+
+    @Environment(\.verticalSizeClass) var verticalSizeClass
     @Environment(QuizzesModel.self) var quizzesModel: QuizzesModel
-    
+
     @State private var answer: String = ""
     @State private var checking: Bool = false
     @State private var checkResult: Bool = false
@@ -11,30 +13,43 @@ struct QuizPlayView: View {
     @State private var error: Error? = nil
 
     var body: some View {
-            VStack {
-                title
-                Spacer()
-                responseInput
-                Spacer()
-                attachment
-                    .padding(.all, 10)
-                Spacer()
-                author
-            }
-            .padding(.all, 10)
-            .navigationTitle(Text("Play"))
-            .navigationBarTitleDisplayMode(.inline)
-            .alert(isPresented: $showingAlert) {
-                Alert(
-                    title: Text(checkResult ? "¡Bien!" : "¡Oh no!"),
-                    message: Text(checkResult ? "Has acertado la respuesta 💖" : "Has fallado 💔"),
-                    dismissButton: .default(Text("OK"))
-                )
-            }
-            .alert(error: $error) {
-                Button("OK") { error = nil }
+        VStack {
+            title
+            if verticalSizeClass == .regular {
+                VStack {
+                    responseInput
+                    Spacer()
+                    attachment
+                        .padding(.all, 10)
+                    Spacer()
+                    author
+                }
+            } else {
+                HStack {
+                    VStack {
+                        Spacer()
+                        responseInput
+                        Spacer()
+                        author
+                    }
+                    attachment
+                }
             }
         }
+        .padding(.all, 10)
+        .navigationTitle(Text("Play"))
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(isPresented: $showingAlert) {
+            Alert(
+                title: Text(checkResult ? "¡Bien!" : "¡Oh no!"),
+                message: Text(checkResult ? "Has acertado la respuesta 💖" : "Has fallado 💔"),
+                dismissButton: .default(Text("OK"))
+            )
+        }
+        .alert(error: $error) {
+            Button("OK") { error = nil }
+        }
+    }
 
     // MARK: - Componentes modulares (Propiedades privadas)
 
@@ -52,32 +67,32 @@ struct QuizPlayView: View {
     }
 
     private var responseInput: some View {
-            VStack(spacing: 12) {
-                TextField("Escriba su respuesta...", text: $answer)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .textInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
-                    .onSubmit {
-                        Task { await check() }
-                    }
-
-                if checking {
-                    ProgressView()
-                } else {
-                    Button {
-                        Task { await check() }
-                    } label: {
-                        Label("Comprobar", systemImage: "questionmark.circle.fill")
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.blue)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
-                    }
-                    .disabled(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        VStack(spacing: 12) {
+            TextField("Escriba su respuesta...", text: $answer)
+                .textFieldStyle(RoundedBorderTextFieldStyle())
+                .textInputAutocapitalization(.never)
+                .disableAutocorrection(true)
+                .onSubmit {
+                    Task { await check() }
                 }
+
+            if checking {
+                ProgressView()
+            } else {
+                Button {
+                    Task { await check() }
+                } label: {
+                    Label("Comprobar", systemImage: "questionmark.circle.fill")
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue)
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                }
+                .disabled(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
+    }
 
     private var attachment: some View {
         GeometryReader { geometry in
