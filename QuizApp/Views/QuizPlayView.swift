@@ -59,10 +59,14 @@ struct QuizPlayView: View {
                 .lineLimit(4)
                 .font(.largeTitle)
             Spacer()
-            // Estrella de favorito
-            Image(systemName: quiz.favourite ? "star.fill" : "star")
-                .foregroundColor(quiz.favourite ? .yellow : .gray)
-                .font(.title2)
+            Button {
+                toggleFavourite()
+            } label: {
+                Image(systemName: quiz.favourite ? "star.fill" : "star")
+                    .foregroundColor(quiz.favourite ? .yellow : .gray)
+                    .font(.title2)
+                    .shadow(color: .black, radius: 8, x: 0, y: 0)
+            }
         }
     }
 
@@ -114,7 +118,17 @@ struct QuizPlayView: View {
         }
     }
 
-    // MARK: - Lógica de comprobación
+    // MARK: - Lógica de comprobación y favoritos
+
+    func toggleFavourite() {
+        Task {
+            do {
+                try await quizzesModel.toggleFavourite(quiz.id)
+            } catch {
+                self.error = error
+            }
+        }
+    }
 
     func check() async {
         checking = true

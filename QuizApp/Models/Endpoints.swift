@@ -1,7 +1,7 @@
 import Foundation
 
 private let urlBase = "https://quiz.dit.upm.es"
-private let token = "0376d58c46972adeb71e"
+private let token = "8caef47a57e6bda6f0e5"  
 
 struct Endpoints {
 
@@ -20,6 +20,16 @@ struct Endpoints {
         
         let surl = "\(urlBase)/api/quizzes/\(quizId)/check?answer=\(escapedAnswed)&token=\(token)"
         
+        guard let url = URL(string: surl) else {
+            throw QuizzesModelError.internalError(msg: "URL incorrecto: \(surl)")
+        }
+        return url
+    }
+
+
+    static func favourite(quizId: Int) throws(QuizzesModelError) -> URL {
+        let surl = "\(urlBase)/api/users/tokenOwner/favourites/\(quizId)?token=\(token)"
+
         guard let url = URL(string: surl) else {
             throw QuizzesModelError.internalError(msg: "URL incorrecto: \(surl)")
         }

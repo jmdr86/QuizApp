@@ -36,18 +36,31 @@ class QuizzesModel {
         }
     }
 
-    func checkAnswer(quizId: Int, answer: String) async throws -> Bool {
-        let url = try Endpoints.check(quizId: quizId, answer: answer)
-        let (data, response) = try await URLSession.shared.data(from: url)
-        
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw QuizzesModelError.internalError(msg: "Respuesta inválida al comprobar")
+    // Función para cambiar el valor de favourite de un quiz
+    // Devuelve el valor asignado
+    func toggleFavourite(_ quizId: Int) async throws {
+        guard let index = quizzes.firstIndex(where: { $0.id == quizId }) else {
+            throw QuizzesModelError.internalError(msg: "No existe en modelo")
         }
 
-        let checkResult = try JSONDecoder().decode(CheckResponseDTO.self, from: data)
-        if checkResult.result {
-            correctQuizIds.insert(quizId)
+        var newValue = !quizzes[index].favourite
+
+        let url = try Endpoints.favourite(quizId: quizId)
+        var request = URLRequest(url: url)
+        request.httpMethod = newValue ? "PUT" : "DELETE"
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw QuizzesModelError.internalError(msg: "Respuesta inválida del servidor")
         }
-        return checkResult.result
+
+        let decoder = JSONDecoder()
+        guard let favouriteDTO = try? decoder.decode(FavouriteDTO.self, from: data) else {
+            throw QuizzesModelError.corruptedDataError
+        }
+
+        newValue = favouriteDTO.favourite
+
+        quizzes[index].favourite = newValue
     }
 }
