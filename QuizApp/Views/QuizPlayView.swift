@@ -12,6 +12,9 @@ struct QuizPlayView: View {
     @State private var showingAlert: Bool = false
     @State private var error: Error? = nil
 
+    @State private var attachmentScale: CGFloat = 1
+    @State private var attachmentAngle: Double = 0
+
     var body: some View {
         VStack {
             title
@@ -77,14 +80,14 @@ struct QuizPlayView: View {
                 .textInputAutocapitalization(.never)
                 .disableAutocorrection(true)
                 .onSubmit {
-                    Task { await check() }
+                    checkAnswer()
                 }
 
             if checking {
                 ProgressView()
             } else {
                 Button {
-                    Task { await check() }
+                    checkAnswer()
                 } label: {
                     Label("Comprobar", systemImage: "questionmark.circle.fill")
                         .frame(maxWidth: .infinity)
@@ -103,6 +106,8 @@ struct QuizPlayView: View {
             EasyAsyncImage(url: quiz.attachmentURL)
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .easyRoundedRectangle()
+                .scaleEffect(attachmentScale)
+                .rotationEffect(.degrees(attachmentAngle))
         }
     }
 
@@ -114,11 +119,30 @@ struct QuizPlayView: View {
                 .foregroundColor(.secondary)
             EasyAsyncImage(url: quiz.authorPhotoURL)
                 .easyCircle()
-                .frame(width: 20, height: 20)
+                .frame(width: 40, height: 40)
+                .contextMenu {
+                    Button("Limpiar 🧹") {
+                        answer = ""
+                    }
+                    Button("Solución 🧙") {
+                        withAnimation(.easeIn(duration: 0.5)) {
+                            attachmentScale = 0
+                            attachmentAngle += 180
+                        } completion: {
+                            Task {
+                                await fetchAnswer()
+                                withAnimation(.spring(response: 0.9, dampingFraction: 0.6, blendDuration: 0)) {
+                                    attachmentScale = 1
+                                    attachmentAngle += 180
+                                }
+                            }
+                        }
+                    }
+                }
         }
     }
 
-    // MARK: - Lógica de comprobación y favoritos
+    // MARK: - Lógica de comprobación, solución y favoritos
 
     func toggleFavourite() {
         Task {
@@ -130,14 +154,27 @@ struct QuizPlayView: View {
         }
     }
 
-    func check() async {
-        checking = true
+    func checkAnswer() {
+        Task {
+            checking = true
+            defer { checking = false }
+            do {
+                checkResult = try await quizzesModel.checkAnswer(quizId: quiz.id, answer: answer)
+                if checkResult {
+                    quizzesModel.addSolved(quizId: quiz.id)
+                }
+                showingAlert = true
+            } catch {
+                self.error = error
+            }
+        }
+    }
+
+    func fetchAnswer() async {
         do {
-            checkResult = try await quizzesModel.checkAnswer(quizId: quiz.id, answer: answer)
-            showingAlert = true
+            answer = try await quizzesModel.answer(quizId: quiz.id)
         } catch {
             self.error = error
         }
-        checking = false
     }
 }

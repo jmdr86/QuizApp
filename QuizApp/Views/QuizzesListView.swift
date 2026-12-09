@@ -29,9 +29,18 @@ struct QuizzesListView: View {
                 // Aquí se puede dejar vacío para que muestre el botón OK por defecto
             }
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Text("Aciertos: \(quizzesModel.score)")
-                        .font(.headline)
+                ToolbarItemGroup(placement: .navigationBarLeading) {
+                    Label("\(quizzesModel.solvedQuizzes.count)", systemImage: "hand.thumbsup")
+                        .font(.footnote)
+                        .foregroundStyle(.green)
+                        .labelStyle(.titleAndIcon)
+                        .fixedSize()
+
+                    Label("\(quizzesModel.totalSolvedQuizzes.count)", systemImage: "medal")
+                        .font(.footnote)
+                        .foregroundStyle(.pink)
+                        .labelStyle(.titleAndIcon)
+                        .fixedSize()
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {

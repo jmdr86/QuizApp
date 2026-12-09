@@ -35,4 +35,15 @@ struct Endpoints {
         }
         return url
     }
+
+
+    static func answer(quizId: Int) throws(QuizzesModelError) -> URL {
+        let surl = "\(urlBase)/api/quizzes/\(quizId)/answer?token=\(token)"
+
+        guard let url = URL(string: surl) else {
+            throw QuizzesModelError.internalError(msg: "URL incorrecto: \(surl)")
+        }
+        return url
+    }
+    
 }

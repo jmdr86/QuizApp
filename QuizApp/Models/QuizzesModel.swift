@@ -2,12 +2,18 @@ import Foundation
 
 @Observable
 class QuizzesModel {
+
     var quizzes = [Quiz]()
-    var correctQuizIds = Set<Int>()
+
+    var solvedQuizzes: Set<Int> = []
+    var totalSolvedQuizzes: Set<Int> = []
+
     var error: Error? = nil
 
-    var score: Int {
-        correctQuizIds.count
+    init() {
+        if let record = UserDefaults.standard.array(forKey: "record") as? [Int] {
+            totalSolvedQuizzes = Set(record)
+        }
     }
 
     // Descargar los datos del repositorio
@@ -28,12 +34,48 @@ class QuizzesModel {
             }
             
             quizzes = quizzesDTOs.map({ $0.toQuiz() })
-            correctQuizIds.removeAll() // Reiniciar aciertos al cargar nuevos quizzes
+            solvedQuizzes.removeAll() // Reiniciar aciertos de la partida actual al cargar nuevos quizzes
         } catch let modelError as QuizzesModelError {
             throw modelError
         } catch {
             throw QuizzesModelError.modelError(msg: error.localizedDescription)
         }
+    }
+
+    // Comprobar si una respuesta es correcta
+    func checkAnswer(_ answer: String, for quizId: Int) async throws -> Bool {
+        let url = try Endpoints.check(quizId: quizId, answer: answer)
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw QuizzesModelError.internalError(msg: "Respuesta inválida del servidor")
+        }
+
+        let decoder = JSONDecoder()
+        guard let checkAnswerDTO = try? decoder.decode(CheckAwswerDTO.self, from: data) else {
+            throw QuizzesModelError.corruptedDataError
+        }
+
+        return checkAnswerDTO.result
+    }
+
+    // Descargar la respuesta correcta de un quiz
+    func answer(quizId: Int) async throws -> String {
+        let url = try Endpoints.answer(quizId: quizId)
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw QuizzesModelError.internalError(msg: "Respuesta inválida del servidor")
+        }
+
+        let decoder = JSONDecoder()
+        guard let answerDTO = try? decoder.decode(AnswerDTO.self, from: data) else {
+            throw QuizzesModelError.corruptedDataError
+        }
+
+        return answerDTO.answer
     }
 
     // Función para cambiar el valor de favourite de un quiz
@@ -62,5 +104,12 @@ class QuizzesModel {
         newValue = favouriteDTO.favourite
 
         quizzes[index].favourite = newValue
+    }
+
+    func addSolved(quizId: Int) {
+        solvedQuizzes.insert(quizId)
+        totalSolvedQuizzes.insert(quizId)
+
+        UserDefaults.standard.set(Array(totalSolvedQuizzes), forKey: "record")
     }
 }
