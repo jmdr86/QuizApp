@@ -1,6 +1,6 @@
 import Foundation
 
-struct CheckAwswerDTO: Codable {
+struct CheckAnswerDTO: Codable {
     let quizId: Int
     let answer: String
     let result: Bool
