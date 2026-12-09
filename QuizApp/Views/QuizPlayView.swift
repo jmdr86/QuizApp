@@ -108,6 +108,20 @@ struct QuizPlayView: View {
                 .easyRoundedRectangle()
                 .scaleEffect(attachmentScale)
                 .rotationEffect(.degrees(attachmentAngle))
+                .onTapGesture(count: 2) {
+                    withAnimation(.easeIn(duration: 0.5)) {
+                        attachmentScale = 0
+                        attachmentAngle += 180
+                    } completion: {
+                        Task {
+                            await fetchAnswer()
+                            withAnimation(.spring(response: 0.9, dampingFraction: 0.6, blendDuration: 0)) {
+                                attachmentScale = 1
+                                attachmentAngle += 180
+                            }
+                        }
+                    }
+                }
         }
     }
 

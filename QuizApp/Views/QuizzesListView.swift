@@ -6,7 +6,12 @@ struct QuizzesListView: View {
 
     var body: some View {
         NavigationStack {
+            @Bindable var quizzesModel = quizzesModel
             List {
+                Toggle(isOn: $quizzesModel.showAllQuizzes.animation(.easeInOut)) {
+                    Label("Show All", systemImage: "list.bullet")
+                }
+
                 ForEach(quizzesModel.quizzes) { quiz in
                     NavigationLink {
                         QuizPlayView(quiz: quiz)
@@ -15,6 +20,7 @@ struct QuizzesListView: View {
                     }
                 }
             }
+            .animation(.default, value: quizzesModel.quizzes)
             .navigationTitle("Práctica Quizzes")
             .task {
                 do {

@@ -3,7 +3,13 @@ import Foundation
 @Observable
 class QuizzesModel {
 
-    var quizzes = [Quiz]()
+    private var allQuizzes = [Quiz]()
+
+    var showAllQuizzes = true
+
+    var quizzes: [Quiz] {
+        allQuizzes.filter({ showAllQuizzes || !solvedQuizzes.contains($0.id) })
+    }
 
     var solvedQuizzes: Set<Int> = []
     var totalSolvedQuizzes: Set<Int> = []
@@ -33,7 +39,7 @@ class QuizzesModel {
                 throw QuizzesModelError.corruptedDataError
             }
             
-            quizzes = quizzesDTOs.map({ $0.toQuiz() })
+            allQuizzes = quizzesDTOs.map({ $0.toQuiz() })
             solvedQuizzes.removeAll() // Reiniciar aciertos de la partida actual al cargar nuevos quizzes
         } catch let modelError as QuizzesModelError {
             throw modelError
@@ -81,11 +87,11 @@ class QuizzesModel {
     // Función para cambiar el valor de favourite de un quiz
     // Devuelve el valor asignado
     func toggleFavourite(_ quizId: Int) async throws {
-        guard let index = quizzes.firstIndex(where: { $0.id == quizId }) else {
+        guard let index = allQuizzes.firstIndex(where: { $0.id == quizId }) else {
             throw QuizzesModelError.internalError(msg: "No existe en modelo")
         }
 
-        var newValue = !quizzes[index].favourite
+        var newValue = !allQuizzes[index].favourite
 
         let url = try Endpoints.favourite(quizId: quizId)
         var request = URLRequest(url: url)
@@ -103,7 +109,7 @@ class QuizzesModel {
 
         newValue = favouriteDTO.favourite
 
-        quizzes[index].favourite = newValue
+        allQuizzes[index].favourite = newValue
     }
 
     func addSolved(quizId: Int) {

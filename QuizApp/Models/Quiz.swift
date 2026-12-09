@@ -1,6 +1,6 @@
 import Foundation
 
-struct Quiz: Identifiable {
+struct Quiz: Identifiable, Equatable {
     let id: Int
     let question: String
     let authorName: String
