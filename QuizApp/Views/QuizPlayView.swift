@@ -173,7 +173,7 @@ struct QuizPlayView: View {
             checking = true
             defer { checking = false }
             do {
-                checkResult = try await quizzesModel.checkAnswer(quizId: quiz.id, answer: answer)
+                checkResult = try await quizzesModel.checkAnswer(answer, for: quiz.id)
                 if checkResult {
                     quizzesModel.addSolved(quizId: quiz.id)
                 }

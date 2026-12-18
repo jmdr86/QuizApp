@@ -1,0 +1,7 @@
+Javier Martínez del Río
+Mejoras opcionalesw implementadas: Todas
+- Mejora 1: Actualizar favoritos
+- Mejora 2: Menú contextual
+- Mejora 3: Gestos y animaciones
+- Mejora 4: Filtrar acertados
+- Mejora 5: Record persistente

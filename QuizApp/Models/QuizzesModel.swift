@@ -59,7 +59,7 @@ class QuizzesModel {
         }
 
         let decoder = JSONDecoder()
-        guard let checkAnswerDTO = try? decoder.decode(CheckAwswerDTO.self, from: data) else {
+        guard let checkAnswerDTO = try? decoder.decode(CheckAnswerDTO.self, from: data) else {
             throw QuizzesModelError.corruptedDataError
         }
 
